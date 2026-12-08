@@ -3,7 +3,7 @@ set -eu
 cd "$(dirname "$0")"
 app="build/Local Text Assistant.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-xcrun swiftc -target "$(uname -m)-apple-macos26.0" main.swift OCRRegionCapture.swift SelectionSpeech.swift SelectionPanel.swift \
+xcrun swiftc -target "$(uname -m)-apple-macos26.0" main.swift OCRRegionCapture.swift SelectionSpeech.swift SelectionPanel.swift PowerPointSelection.swift \
     -o "$app/Contents/MacOS/LocalTextHelper" -framework AppKit -framework ApplicationServices \
     -framework ScreenCaptureKit -framework AVFoundation
 cp Info.plist "$app/Contents/"

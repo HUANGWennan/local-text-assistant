@@ -259,7 +259,7 @@ final class TextHelper: NSObject, NSApplicationDelegate {
 
     @objc private func speak() {
         guard AXIsProcessTrusted() else { requestAccessibility(); return }
-        guard let selection = TextSelection.read() else {
+        guard let selection = panel.currentSelection() else {
             showError("请先在支持辅助功能的应用中选中文字。")
             return
         }

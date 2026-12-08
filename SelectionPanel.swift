@@ -67,7 +67,7 @@ struct TextSelection {
         return text
     }
 
-    private static func attribute(_ element: AXUIElement, _ name: String) -> CFTypeRef? {
+    static func attribute(_ element: AXUIElement, _ name: String) -> CFTypeRef? {
         var value: CFTypeRef?
         return AXUIElementCopyAttributeValue(element, name as CFString, &value) == .success ? value : nil
     }
@@ -156,6 +156,8 @@ final class FloatingSelectionPanel: NSObject {
     private let window = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 494, height: 48),
                                  styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
     private var timer: Timer?
+    private var selectionMonitor: Any?
+    private let powerPointSelection = PowerPointSelection()
     private var candidate: TextSelection?
     private var dismissed: TextSelection?
     private var changedAt = Date()
@@ -210,21 +212,40 @@ final class FloatingSelectionPanel: NSObject {
         close.toolTip = "关闭浮窗"
         close.setAccessibilityLabel("关闭浮窗")
         surface.addSubview(close)
+        selectionMonitor = NSEvent.addGlobalMonitorForEvents(
+            matching: [.leftMouseDown, .leftMouseDragged, .leftMouseUp, .keyDown]
+        ) { [weak self] event in
+            DispatchQueue.main.async {
+                guard let self, self.isSuppressed?() != true else { return }
+                self.powerPointSelection.handle(event)
+            }
+        }
         timer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in self?.poll() }
     }
 
-    deinit { timer?.invalidate() }
+    deinit {
+        timer?.invalidate()
+        if let selectionMonitor { NSEvent.removeMonitor(selectionMonitor) }
+    }
+
+    func currentSelection() -> TextSelection? {
+        TextSelection.read() ?? powerPointSelection.selection()
+    }
 
     @objc func dismiss() {
         dismissed = candidate
         window.orderOut(nil)
     }
 
-    func resume() { dismissed = nil; candidate = nil }
+    func resume() {
+        dismissed = nil
+        candidate = nil
+        powerPointSelection.invalidate()
+    }
 
     private func poll() {
         guard isSuppressed?() != true else { window.orderOut(nil); return }
-        guard let selection = TextSelection.read() else {
+        guard let selection = currentSelection() else {
             window.orderOut(nil)
             candidate = nil
             dismissed = nil
@@ -253,7 +274,7 @@ final class FloatingSelectionPanel: NSObject {
 
     @objc private func selectAction(_ sender: NSButton) {
         guard let mode = sender.identifier?.rawValue, let selection = candidate,
-              TextSelection.read()?.matches(selection) == true else { dismiss(); return }
+              currentSelection()?.matches(selection) == true else { dismiss(); return }
         if mode != "speak" { dismiss() }
         onAction?(mode, selection)
     }
