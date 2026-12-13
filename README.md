@@ -7,6 +7,14 @@
 <a name="chinese"></a>
 ## 中文
 
+**[v0.4.3 下载](https://github.com/HUANGWennan/local-text-assistant/releases/tag/v0.4.3)** · 选择一个活动标题和 2–8 行日程，点击「加入 To Do」，逐项核对后再创建。每行使用日期、时间段、竖线和地点。不同日期会写进标题，避免同名活动被合并。取消、改期、申请及格式不明确的内容交给原有模型判断。
+
+    Open Studio
+    2030年3月1日 10:00–11:00｜Hall A
+    2030年3月2日 14:00–15:00｜Hall B
+
+
+
 macOS 菜单栏助手。开启辅助功能权限后，在其他应用中选中文字，浮动面板会显示以下操作：
 
 - **英文润色**：把选区译成自然英文，或润色已有英文。
@@ -60,6 +68,9 @@ pwsh -NoProfile -File ./graph_todo.ps1 -Operation connect
 
 <a name="english"></a>
 ## English
+
+v0.4.3 splits a shared heading and 2–8 dated time ranges with pipe-separated locations into separate drafts. Review each draft before creation. Run `python3 test_sessions.py` offline to check this feature without creating tasks.
+
 
 A macOS menu-bar helper. With Accessibility permission, select text in another app to bring up a floating panel:
 
