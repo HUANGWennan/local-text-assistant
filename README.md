@@ -7,6 +7,8 @@
 <a name="chinese"></a>
 ## 中文
 
+**源码版结果预览**　用 `sh build.sh` 构建。划词处理和截图翻译共用可调整大小的窗口，支持编辑、复制、朗读与停止。关闭窗口会停止朗读。替换前会复核原选区与权限，截图译文不能替换原文。下方 v0.4.3 安装包尚未包含这项更新。可运行 `python3 test_sessions.py` 离线测试日程拆分，测试不会创建待办。
+
 **[v0.4.3 下载](https://github.com/HUANGWennan/local-text-assistant/releases/tag/v0.4.3)** · 选择一个活动标题和 2–8 行日程，点击「加入 To Do」，逐项核对后再创建。每行使用日期、时间段、竖线和地点。不同日期会写进标题，避免同名活动被合并。取消、改期、申请及格式不明确的内容交给原有模型判断。
 
     Open Studio
@@ -69,6 +71,8 @@ pwsh -NoProfile -File ./graph_todo.ps1 -Operation connect
 <a name="english"></a>
 ## English
 
+**Source build preview**　Run `sh build.sh` for the resizable result editor. Both selected text and screenshot translations support editing, copying and speech. Closing the window stops playback. Replacement checks the original selection and write permissions and is unavailable for screenshots. The [v0.4.3 binary](https://github.com/HUANGWennan/local-text-assistant/releases/tag/v0.4.3) predates this change.
+
 v0.4.3 splits a shared heading and 2–8 dated time ranges with pipe-separated locations into separate drafts. Review each draft before creation. Run `python3 test_sessions.py` offline to check this feature without creating tasks.
 
 
@@ -116,9 +120,3 @@ Tasks are extracted locally. Review the selection, titles, due dates, and notes 
 ### Data handling
 
 Model requests go to a loopback address. Screenshots are stored temporarily during processing and removed after recognition. Check the preview for misread formula symbols or dates.
-
-### 结果预览 / Result preview
-
-从源码运行 `sh build.sh` 获取新版。划词处理和截图翻译共用可调整大小的结果窗口。可以编辑、复制、朗读或停止。替换前会重新核对原选区和写入权限。截图翻译仅提供结果操作。
-
-Build from source for the resizable editor with local speech and copy controls. Closing the window stops playback. Existing binary releases predate this change.
