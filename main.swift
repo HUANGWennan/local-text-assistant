@@ -332,28 +332,51 @@ final class TextHelper: NSObject, NSApplicationDelegate {
         }
     }
 
+    private var previewWindow: NSWindow?
+    private var previewContent: TextResultContent?
+    private var previewSelection: TextSelection?
+    private var previewObserver: NSObjectProtocol?
+
     private func previewText(_ text: String, selection: TextSelection?, title: String = "预览处理结果") {
-        let alert = NSAlert()
-        alert.messageText = title
-        let scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 470, height: 210))
-        scroll.hasVerticalScroller = true
-        let editor = NSTextView(frame: scroll.bounds)
-        editor.isRichText = false
-        editor.isVerticallyResizable = true
-        editor.autoresizingMask = [.width]
-        editor.font = NSFont.systemFont(ofSize: 14)
-        editor.string = text
-        scroll.documentView = editor
-        alert.accessoryView = scroll
-        alert.addButton(withTitle: "复制")
-        if selection != nil { alert.addButton(withTitle: "替换原选区") }
-        alert.addButton(withTitle: selection == nil ? "关闭" : "取消").keyEquivalent = "\u{1B}"
-        let choice = runPreview(alert)
-        if choice == .alertFirstButtonReturn {
-            NSPasteboard.general.clearContents()
-            NSPasteboard.general.setString(editor.string, forType: .string)
-        } else if choice == .alertSecondButtonReturn, let selection, !selection.replace(with: editor.string) {
+        previewWindow?.close()
+        let window = NSWindow()
+        window.isReleasedWhenClosed = false
+        let content = TextResultContent(window: window, title: title, text: text,
+                                        copyTarget: self, copyAction: #selector(copyPreview), allowsSpeech: true)
+        if selection != nil {
+            content.setReplaceAction(target: self, action: #selector(replacePreview), writable: true)
+        }
+        previewSelection = selection
+        previewContent = content
+        previewWindow = window
+        showingPreview = true
+        previewObserver = NotificationCenter.default.addObserver(
+            forName: NSWindow.willCloseNotification, object: window, queue: .main
+        ) { [weak self] _ in
+            guard let self else { return }
+            if let token = self.previewObserver { NotificationCenter.default.removeObserver(token) }
+            self.previewObserver = nil
+            self.previewContent = nil
+            self.previewWindow = nil
+            self.previewSelection = nil
+            self.showingPreview = false
+        }
+        window.center()
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
+    }
+
+    @objc private func copyPreview() {
+        if let content = previewContent { _ = TextResultContent.copy(content.textView.string) }
+    }
+
+    @objc private func replacePreview() {
+        guard let content = previewContent, let selection = previewSelection else { return }
+        if selection.replace(with: content.textView.string) {
+            previewWindow?.close()
+        } else {
             showError("原选区已变化，或当前应用不支持替换。请重新选择文字或使用复制。")
+            showingPreview = previewWindow != nil
         }
     }
 

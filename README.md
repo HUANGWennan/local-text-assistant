@@ -116,3 +116,9 @@ Tasks are extracted locally. Review the selection, titles, due dates, and notes 
 ### Data handling
 
 Model requests go to a loopback address. Screenshots are stored temporarily during processing and removed after recognition. Check the preview for misread formula symbols or dates.
+
+### 结果预览 / Result preview
+
+从源码运行 `sh build.sh` 获取新版。划词处理和截图翻译共用可调整大小的结果窗口。可以编辑、复制、朗读或停止。替换前会重新核对原选区和写入权限。截图翻译仅提供结果操作。
+
+Build from source for the resizable editor with local speech and copy controls. Closing the window stops playback. Existing binary releases predate this change.
